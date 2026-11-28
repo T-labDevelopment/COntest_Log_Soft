@@ -13,4 +13,5 @@ zLog令和版・CTESTWINの利用者向け機能を原則網羅し、従来型Wi
 - [検証](docs/TEST_PLAN.md)
 - [根拠資料](docs/SOURCES.md)
 
-Git管理: design/baseline。リモート未設定。mainへの統合未実施。
+Git管理: T-labDevelopment/COntest_Log_Soft / design/baseline。mainへの統合未実施。
+ローカル正本 b694871cf11536a706c157d4c172ca34d7c26458 の全9ファイルを GitHub コミット a0b99e6935f41b9030cb1ad9462a4b7b9ad989d9 に内容一致で登録。旧ローカルコミット履歴は Git Bundle に保持。
