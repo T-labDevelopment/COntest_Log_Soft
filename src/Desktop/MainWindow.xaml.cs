@@ -12,6 +12,7 @@ public partial class MainWindow:Window
     string session="Practice";
     Qso? editing;
     bool showDeleted,loading;
+    (string Own,string Op,string TxNr,string Band,string Mode)? previousContext;
     public MainWindow(){InitializeComponent();}
     void Start(object s,RoutedEventArgs e)
     {
@@ -29,7 +30,9 @@ public partial class MainWindow:Window
     }
     void Clear()
     {
-        loading=true;editing=null;Call.Clear();RxNr.Clear();Note.Clear();
+        loading=true;editing=null;
+        if(previousContext is { } p){OwnCall.Text=p.Own;Operator.Text=p.Op;TxNr.Text=p.TxNr;Band.SelectedItem=p.Band;Mode.SelectedItem=p.Mode;previousContext=null;}
+        Call.Clear();RxNr.Clear();Note.Clear();
         RxRst.Text=Value(Mode) is "CW" or "RTTY"?"599":"59";TxRst.Text=RxRst.Text;
         EntryTitle.Text="交信入力（Enterで登録 / Escで取消）";loading=false;ShowHint();Call.Focus();
     }
@@ -66,6 +69,7 @@ public partial class MainWindow:Window
         if(store is null||Rows.SelectedItem is not Qso q||!Discard())return;
         try{
             if(q.Deleted){if(MessageBox.Show("選択した交信を復元しますか？","復元",MessageBoxButton.YesNo)==MessageBoxResult.Yes){store.SetDeleted(q,false);Clear();Refresh();}return;}
+            if(previousContext is null)previousContext=(OwnCall.Text,Operator.Text,TxNr.Text,Value(Band),Value(Mode));
             loading=true;editing=q;Call.Text=q.Call;Band.SelectedItem=q.Band;Mode.SelectedItem=q.Mode;
             RxRst.Text=q.RxRst;RxNr.Text=q.RxNr;TxRst.Text=q.TxRst;TxNr.Text=q.TxNr;OwnCall.Text=q.OwnCall;Operator.Text=q.Operator;Note.Text=q.Note;
             EntryTitle.Text=$"訂正中：{q.LocalTime} / {q.Call}";loading=false;ShowHint();Call.Focus();
