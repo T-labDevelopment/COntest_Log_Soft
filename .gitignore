@@ -1,0 +1,12 @@
+.vs/
+**/bin/
+**/obj/
+*.user
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+secrets/
+credentials/
+operational-data/
