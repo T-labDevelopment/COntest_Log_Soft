@@ -1,0 +1,46 @@
+name: Windows Pilot build
+on:
+  push:
+    branches: [feature/phase1-pilot]
+  pull_request:
+    branches: [design/baseline]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.404'
+      - name: Smoke test and publish
+        shell: pwsh
+        run: ./tools/build-pilot.ps1
+      - name: Verify output and record checksums
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path dist/ContestLogger).Path
+          if (!(Test-Path "$root/ContestLogger.exe")) { throw "EXE not found" }
+          Get-ChildItem $root -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.FullName.Substring($root.Length+1).Replace('\','/'))"
+          } | Set-Content -Encoding utf8 "$root/SHA256SUMS.txt"
+      - name: Upload Portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ContestLogger-Pilot-win-x64
+          path: dist/ContestLogger/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload dependency lock files for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-locks
+          path: |
+            src/**/packages.lock.json
+            tests/**/packages.lock.json
+          if-no-files-found: error
+          retention-days: 30
