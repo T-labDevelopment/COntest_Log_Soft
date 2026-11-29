@@ -26,7 +26,7 @@ public partial class MainWindow:Window
     {
         if(store is null)return;
         active=store.List(session);Rows.ItemsSource=showDeleted?store.List(session,true):active;
-        Count.Text=$"QSO: {active.Count} 件（未採点）";Status.Text=$"{session} / {(showDeleted?"削除済み表示":"通常表示")}";ShowHint();
+        Count.Text=$"QSO: {active.Count} 件";RefreshScore();Status.Text=$"{session} / {(showDeleted?"削除済み表示":"通常表示")}";ShowHint();
     }
     void Clear()
     {
@@ -40,9 +40,9 @@ public partial class MainWindow:Window
     {
         if(loading||Hint is null||Call is null||Band is null||Mode is null)return;
         var text=Call.Text.Trim().ToUpperInvariant();if(text.Length==0){Hint.Text="";return;}
-        var dupe=active.Any(q=>q.Id!=editing?.Id&&q.Call==text&&q.Band==Value(Band)&&q.Mode==Value(Mode));
+        var dupe=PreviewRule is {} rule?active.Any(q=>q.Id!=editing?.Id&&rule.DupeKey(q)==rule.DupeKey(Draft() with {Call=text})):active.Any(q=>q.Id!=editing?.Id&&q.Call==text&&q.Band==Value(Band)&&q.Mode==Value(Mode));
         var partial=string.Join("  ",active.Select(q=>q.Call).Distinct().Where(c=>c.StartsWith(text,StringComparison.Ordinal)).Take(8));
-        Hint.Text=(dupe?"重複候補（同一バンド・モード、登録可能）  ":"")+(partial.Length>0?"候補: "+partial:"");
+        Hint.Text=(dupe?"重複候補（登録可能）  ":"")+(partial.Length>0?"候補: "+partial:"");
     }
     void HintChanged(object s,TextChangedEventArgs e)=>ShowHint();
     void ChoiceChanged(object s,SelectionChangedEventArgs e)
@@ -56,7 +56,7 @@ public partial class MainWindow:Window
         if(store is null)return;
         try{
             var draft=LogStore.Normalize(Draft());
-            if(store.PossibleDuplicate(draft)&&MessageBox.Show("重複候補です。交信を記録しますか？","重複候補",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
+            if(HasDuplicate(draft)&&MessageBox.Show("重複候補です。交信を記録しますか？","重複候補",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
             store.Save(draft,editing);
             showDeleted=false;Clear();
             try{Refresh();Status.Text+=" / 保存完了";}catch(Exception ex){MessageBox.Show("保存済みですが一覧更新に失敗しました: "+ex.Message);}
@@ -96,7 +96,7 @@ public partial class MainWindow:Window
         if(store is null)return;var dlg=new SaveFileDialog{Filter="SQLite backup (*.sqlite)|*.sqlite",FileName=$"backup-{DateTime.Now:yyyyMMdd-HHmmss}.sqlite",OverwritePrompt=true};
         if(dlg.ShowDialog()==true)try{store.Backup(dlg.FileName);Status.Text="バックアップ完了";}catch(Exception ex){Error(ex);}
     }
-    void AboutClick(object s,RoutedEventArgs e)=>MessageBox.Show("Pilot 0.1：ローカル記録・訂正・削除復元・暫定重複候補。大会得点・クラウド・送信制御は未実装。実運用前に検証してください。");
+    void AboutClick(object s,RoutedEventArgs e)=>MessageBox.Show("Pilot 0.2：ローカル記録・規約読込・得点試算。正式規約との一致、クラウド・送信制御は未検証または未実装。実運用前に検証してください。");
     void ExitClick(object s,RoutedEventArgs e)=>Close();
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e){if(store is not null&&!Discard())e.Cancel=true;base.OnClosing(e);}
     void Keys(object s,KeyEventArgs e)

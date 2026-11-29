@@ -13,5 +13,6 @@ try{
     Check(s.List("TEST").Count==2,"restore");Check(s.List("OTHER").Count==0,"session isolation");
     var backup=Path.Combine(dir,"backup.sqlite");s.Backup(backup);Check(new LogStore(backup).List("TEST").Count==2,"backup");
     using(var c=new SqliteConnection($"Data Source={file};Pooling=False")){c.Open();using var cmd=c.CreateCommand();cmd.CommandText="SELECT count(*) FROM history";Check(Convert.ToInt64(cmd.ExecuteScalar())==5,"history");}
+    RuleSmoke.Run();
     Console.WriteLine("PASS CoreSmoke");
 }finally{Directory.Delete(dir,true);}
