@@ -13,6 +13,7 @@ public sealed class ContestRule
     public string Name {get;set;}="";
     public string Hash {get;set;}="";
     public bool SeparateMode {get;set;}
+    public bool ExplicitPointsOnly {get;set;}
     public bool PhoneGroup {get;set;}=true;
     public bool Daily {get;set;}
     public bool MultiOnce {get;set;}
@@ -101,7 +102,7 @@ public static class ContestRules
     }
     public static ContestRule ReadCfg(string name,byte[] cfg,byte[]? dat,string? datName)
     {
-        var r=new ContestRule{Name=name,Hash=dat is null?Fingerprint(cfg):Fingerprint(cfg,dat)};
+        var r=new ContestRule{Name=name,Hash=dat is null?Fingerprint(cfg):Fingerprint(cfg,dat),ExplicitPointsOnly=true};
         var seen=new HashSet<string>();bool named=false;
         foreach(var raw in Decode(cfg).Split('\n')){
             string line=raw.Split(';')[0].Trim();if(line.Length==0)continue;
@@ -126,7 +127,7 @@ public static class ContestRules
                     case "CUT":r.Cut=Num(v);continue;
                     case "TAIL":r.Tail=Num(v);continue;
                     case "JARL":case "CUTTAILABT":r.StripLetter=On(v);continue;
-                    case "SERIAL":case "PXMulti":case "PXMULTI":case "USEPERIOD":case "COUNTHIGH":case "NRNUMCOMPARE":case "ALLOWDXNONR":case "WARC":if(v=="OFF")continue;break;
+                    case "SERIAL":case "PXMULTI":case "USEPERIOD":case "COUNTHIGH":case "NRNUMCOMPARE":case "ALLOWDXNONR":case "WARC":if(v=="OFF")continue;break;
                 }
                 var m=Regex.Match(k,@"^(EXPT|XPT|PT)(.+)$");
                 if(m.Success&&CfgBands.TryGetValue(m.Groups[2].Value,out var band)){
@@ -173,9 +174,10 @@ public static class ContestRules
         if(rows.Select(x=>x.Session).Distinct().Count()>1)throw new ArgumentException("Mixed sessions");
         foreach(var q in rows){
             var nr=NormalizeNr(r,q.RxNr);
-            var matches=r.NoMulti?[]:r.Multis.Where(m=>Regex.IsMatch(nr,PatternRegex(m.Pattern),RegexOptions.CultureInvariant,TimeSpan.FromSeconds(1))).ToArray();
+            MultiRule[] matches=r.NoMulti?[]:r.Multis.Where(m=>Regex.IsMatch(nr,PatternRegex(m.Pattern),RegexOptions.CultureInvariant,TimeSpan.FromSeconds(1))).ToArray();
             int p=0;string multi="",state;
-            if(q.Mode is not ("CW" or "SSB" or "FM" or "AM")){state="要確認: mode";review++;}
+            if(q.Mode is not ("CW" or "SSB" or "FM" or "AM") && !r.Points.ContainsKey(q.Band+"|"+q.Mode)){state="要確認: mode";review++;}
+            else if(r.ExplicitPointsOnly&&!r.Points.ContainsKey(q.Band+"|"+q.Mode)){state="要確認: no point table";review++;}
             else if(matches.Length>1){state="要確認: ambiguous multi";review++;}
             else if(!r.NoMulti&&matches.Length==0&&!r.AllowUnlisted&&!r.UnknownAsMulti){state="要確認: unknown multi";review++;}
             else if(!seen.Add(r.DupeKey(q))){state="DUPE";dupes++;}
