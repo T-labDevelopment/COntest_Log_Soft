@@ -15,3 +15,6 @@ zLog令和版・CTESTWINの利用者向け機能を原則網羅し、従来型Wi
 
 Git管理: T-labDevelopment/COntest_Log_Soft / design/baseline。mainへの統合未実施。
 ローカル正本 b694871cf11536a706c157d4c172ca34d7c26458 の全9ファイルを GitHub コミット a0b99e6935f41b9030cb1ad9462a4b7b9ad989d9 に内容一致で登録。旧ローカルコミット履歴は Git Bundle に保持。
+
+## Phase 1 Pilot 0.1
+Windows用ローカルロギングのソース初版を feature/phase1-pilot に追加。[ビルド手順・実装範囲](docs/PHASE1_PILOT.md)。実ビルド・実機検証は未実施。機能台帳では部分実装を実装中として管理する。

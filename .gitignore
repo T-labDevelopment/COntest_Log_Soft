@@ -10,3 +10,5 @@
 secrets/
 credentials/
 operational-data/
+dist/
+**/data/

@@ -1,0 +1,56 @@
+<Window x:Class="ContestLogger.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="ContestLogger Pilot 0.1" Width="1050" Height="620" MinWidth="760" MinHeight="450" FontFamily="Meiryo" FontSize="13" Loaded="Start" PreviewKeyDown="Keys">
+ <Window.Resources>
+  <Style TargetType="TextBox"><Setter Property="Margin" Value="2"/><Setter Property="Padding" Value="4"/></Style>
+  <Style TargetType="Button"><Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="8,4"/></Style>
+  <Style TargetType="ComboBox"><Setter Property="Margin" Value="2"/><Setter Property="Padding" Value="3"/></Style>
+ </Window.Resources>
+ <DockPanel Background="#F0F0F0">
+  <Menu DockPanel.Dock="Top">
+   <MenuItem Header="ファイル(_F)"><MenuItem Header="バックアップ..." Click="BackupClick"/><Separator/><MenuItem Header="終了" Click="ExitClick"/></MenuItem>
+   <MenuItem Header="編集(_E)"><MenuItem Header="選択行の訂正／復元" Click="EditClick"/><MenuItem Header="選択行を削除" Click="DeleteClick"/><MenuItem Header="削除済み表示切替" Click="ToggleDeleted"/></MenuItem>
+   <MenuItem Header="表示(_V)"><MenuItem Header="再読み込み" Click="RefreshClick"/></MenuItem>
+   <MenuItem Header="ヘルプ(_H)"><MenuItem Header="パイロットについて" Click="AboutClick"/></MenuItem>
+  </Menu>
+  <StatusBar DockPanel.Dock="Bottom"><StatusBarItem><TextBlock Text="ローカル運用 / クラウド・リグ未実装"/></StatusBarItem><Separator/><StatusBarItem><TextBlock x:Name="Status" Text="準備中"/></StatusBarItem></StatusBar>
+  <StackPanel DockPanel.Dock="Top" Margin="8,4">
+   <WrapPanel>
+    <TextBlock Text="大会／セッション" VerticalAlignment="Center"/><TextBox x:Name="SessionInput" Width="165" Text="Practice"/><Button Content="切替" Click="SessionClick"/>
+    <TextBlock Text="自局CALL" VerticalAlignment="Center"/><TextBox x:Name="OwnCall" Width="100" CharacterCasing="Upper"/>
+    <TextBlock Text="OP" VerticalAlignment="Center"/><TextBox x:Name="Operator" Width="100" CharacterCasing="Upper"/>
+   </WrapPanel>
+   <Border Background="White" BorderBrush="#AAAAAA" BorderThickness="1" Padding="8" Margin="0,4">
+    <DockPanel><TextBlock x:Name="Count" Text="QSO: 0" FontSize="21" FontWeight="Bold"/><TextBlock Text="POINT / MULTI / SCORE : 未実装" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
+   </Border>
+  </StackPanel>
+  <Border DockPanel.Dock="Bottom" Margin="8,4,8,8" Padding="6" BorderBrush="#AAAAAA" BorderThickness="1" Background="#FAFAFA">
+   <StackPanel x:Name="Entry">
+    <TextBlock x:Name="EntryTitle" Text="交信入力（Enterで登録 / Escで取消）" FontWeight="Bold"/>
+    <WrapPanel>
+     <StackPanel><TextBlock Text="CALL SIGN"/><TextBox x:Name="Call" Width="165" FontSize="22" Background="#FFFDE0" CharacterCasing="Upper" MaxLength="24" TextChanged="HintChanged"/></StackPanel>
+     <StackPanel><TextBlock Text="MHz帯"/><ComboBox x:Name="Band" Width="80" SelectionChanged="ChoiceChanged"/></StackPanel>
+     <StackPanel><TextBlock Text="MODE"/><ComboBox x:Name="Mode" Width="90" SelectionChanged="ChoiceChanged"/></StackPanel>
+     <StackPanel><TextBlock Text="受信RST"/><TextBox x:Name="RxRst" Width="62" FontSize="18"/></StackPanel>
+     <StackPanel><TextBlock Text="受信NR"/><TextBox x:Name="RxNr" Width="90" FontSize="18" CharacterCasing="Upper"/></StackPanel>
+     <StackPanel><TextBlock Text="送信RST"/><TextBox x:Name="TxRst" Width="62" FontSize="18"/></StackPanel>
+     <StackPanel><TextBlock Text="送信NR"/><TextBox x:Name="TxNr" Width="90" FontSize="18" CharacterCasing="Upper"/></StackPanel>
+    </WrapPanel>
+    <DockPanel><Button DockPanel.Dock="Right" Content="登録 (Enter)" Click="SaveClick"/><Button DockPanel.Dock="Right" Content="取消 (Esc)" Click="CancelClick"/><TextBlock DockPanel.Dock="Left" Text="備考" VerticalAlignment="Center"/><TextBox x:Name="Note"/></DockPanel>
+    <TextBlock x:Name="Hint" Foreground="#9B4014" TextWrapping="Wrap" MinHeight="20"/>
+   </StackPanel>
+  </Border>
+  <DataGrid x:Name="Rows" Margin="8,4" Background="White" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False" MouseDoubleClick="EditDoubleClick">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="日時 (PCローカル)" Binding="{Binding LocalTime}" Width="175"/>
+    <DataGridTextColumn Header="Call" Binding="{Binding Call}" Width="110"/>
+    <DataGridTextColumn Header="MHz" Binding="{Binding Band}" Width="60"/>
+    <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" Width="70"/>
+    <DataGridTextColumn Header="His RST" Binding="{Binding RxRst}" Width="70"/>
+    <DataGridTextColumn Header="His NR" Binding="{Binding RxNr}" Width="85"/>
+    <DataGridTextColumn Header="My RST" Binding="{Binding TxRst}" Width="70"/>
+    <DataGridTextColumn Header="My NR" Binding="{Binding TxNr}" Width="85"/>
+    <DataGridTextColumn Header="OP" Binding="{Binding Operator}" Width="100"/>
+    <DataGridTextColumn Header="備考" Binding="{Binding Note}" Width="*"/>
+   </DataGrid.Columns>
+  </DataGrid>
+ </DockPanel>
+</Window>
